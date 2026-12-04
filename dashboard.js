@@ -21,7 +21,7 @@ function renderReport(report) {
   const created = new Date(report.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
   const photo = report.hasPhoto ? `<img class="report-photo" src="/api/reports/${encodeURIComponent(report.id)}/photo" alt="Photo attached to report ${esc(report.id)}" />` : '';
   const place = report.latitude !== null && report.longitude !== null ? `<a class="report-location" target="_blank" rel="noopener" href="https://maps.google.com/?q=${encodeURIComponent(`${report.latitude},${report.longitude}`)}">⌖ View attached location</a>` : '';
-  return `<article class="report-card"><div class="report-card-main"><div class="report-meta"><span>${esc(report.category)}</span><span>${esc(report.id)}</span></div><h2>${esc(report.location)}</h2><p>${esc(report.description)}</p><div class="report-details"><span>Submitted ${esc(created)}</span>${place}</div>${progressMarkup(report.status)}</div><div class="report-card-side">${photo}<span class="status-pill status-${esc(report.status)}">${esc(statusText[report.status] || report.status)}</span></div></article>`;
+  return `<article class="report-card"><div class="report-card-main"><div class="report-meta"><span>${esc(report.category)}</span><span>${esc(report.id)}</span></div><h2>${esc(report.location)}</h2><p>${esc(report.description)}</p><div class="report-details"><span>Submitted ${esc(created)}</span>${place}</div>${progressMarkup(report.status)}<div class="report-timeline-mount" id="timeline-${esc(report.id)}"></div></div><div class="report-card-side">${photo}<span class="status-pill status-${esc(report.status)}">${esc(statusText[report.status] || report.status)}</span></div></article>`;
 }
 
 function renderContribution(offer) {
@@ -44,6 +44,7 @@ async function loadDashboard() {
     const offers = offersResult.contributions;
     document.querySelector('#dashboard-summary').innerHTML = `<div><b>${reports.length}</b><span>Total reports</span></div><div><b>${reports.filter(report => ['reviewing', 'approved', 'matched', 'in_progress'].includes(report.status)).length}</b><span>In progress</span></div><div><b>${offers.filter(offer => offer.status === 'pending').length}</b><span>Offers under review</span></div>`;
     reportList.innerHTML = reports.length ? reports.map(renderReport).join('') : '<div class="empty-reports"><span>✳</span><h2>Your first report can start a change.</h2><p>Share an issue from your community and come back here to follow its progress.</p><a class="button button-dark" href="/?report=1">Submit a community report ↗</a></div>';
+    reports.forEach(report => window.mountReportTimeline?.(document.getElementById(`timeline-${report.id}`), report.history || []));
     // Older cached copies of dashboard.html may not include this section yet.
     // Keep reports usable while the updated page is fetched.
     const contributionList = document.querySelector('#contributions-list');

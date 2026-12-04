@@ -1,0 +1,27 @@
+{
+  "name": "samadahnsetu",
+  "version": "1.0.0",
+  "description": "Community reports and collaboration platform with a Python API, SQLite, and a React report timeline.",
+  "main": "account.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:timeline": "esbuild src/ReportTimeline.jsx --bundle --minify --outfile=report-timeline.js --format=iife"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Saurabh7-7/samadhan-setu.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Saurabh7-7/samadhan-setu/issues"
+  },
+  "homepage": "https://github.com/Saurabh7-7/samadhan-setu#readme",
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

@@ -52,7 +52,35 @@ function reportMarkup(report) {
   const date = new Date(report.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
   const photo = report.hasPhoto ? `<img class="admin-photo" src="/api/reports/${encodeURIComponent(report.id)}/photo" alt="Report attachment" />` : '';
   const coords = report.latitude !== null && report.longitude !== null ? `<a target="_blank" rel="noopener" href="https://maps.google.com/?q=${encodeURIComponent(`${report.latitude},${report.longitude}`)}">⌖ Open location</a>` : '<span>No geolocation attached</span>';
-  return `<article class="admin-report-card"><div class="admin-report-copy"><div class="report-meta"><span>${esc(report.category)}</span><span>${esc(report.id)}</span></div><h2>${esc(report.location)}</h2><p>${esc(report.description)}</p><div class="admin-reporter"><b>${esc(report.name)}</b><span>${esc(report.email || 'Legacy report')}</span><span>${esc(date)}</span>${coords}</div></div><div class="admin-report-actions">${photo}<label>Status<select data-status-id="${esc(report.id)}">${statuses.map(status => `<option value="${status}" ${status === report.status ? 'selected' : ''}>${esc(statusLabels[status])}</option>`).join('')}</select></label><small class="save-status" aria-live="polite"></small></div></article>`;
+  return `<article class="admin-report-card"><div class="admin-report-copy"><div class="report-meta"><span>${esc(report.category)}</span><span>${esc(report.id)}</span></div><h2>${esc(report.location)}</h2><p>${esc(report.description)}</p><div class="admin-reporter"><b>${esc(report.name)}</b><span>${esc(report.email || 'Legacy report')}</span><span>${esc(date)}</span>${coords}</div></div><div class="admin-report-actions">${photo}<label>Status<select data-status-id="${esc(report.id)}">${statuses.map(status => `<option value="${status}" ${status === report.status ? 'selected' : ''}>${esc(statusLabels[status])}</option>`).join('')}</select></label><label class="report-note-field">Update for reporter<textarea data-note-id="${esc(report.id)}" rows="2" maxlength="500" placeholder="Optional progress update"></textarea></label><button type="button" class="button button-quiet report-update-button" data-save-report-id="${esc(report.id)}">Save update</button><small class="save-status" aria-live="polite"></small></div></article>`;
+}
+
+async function saveReportUpdate(reportCard, reportId) {
+  const select = reportCard.querySelector('[data-status-id]');
+  const note = reportCard.querySelector('[data-note-id]');
+  const message = reportCard.querySelector('.save-status');
+  const button = reportCard.querySelector('[data-save-report-id]');
+  select.disabled = true;
+  button.disabled = true;
+  message.textContent = 'Saving…';
+  try {
+    const update = await fetch(`/api/admin/reports/${encodeURIComponent(reportId)}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: select.value, note: note.value.trim() }),
+    });
+    const saved = await update.json();
+    if (!update.ok) throw new Error(saved.error || 'Could not save report update.');
+    message.textContent = 'Update saved';
+    note.value = '';
+    const report = allReports.find(item => item.id === reportId);
+    if (report) report.status = select.value;
+    refreshAdminSummary();
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    select.disabled = false;
+    button.disabled = false;
+  }
 }
 
 async function loadReports() {
@@ -64,29 +92,8 @@ async function loadReports() {
     allReports = result.reports;
     refreshAdminSummary();
     container.innerHTML = allReports.length ? allReports.map(reportMarkup).join('') : '<div class="empty-reports"><h2>No reports yet</h2><p>Community submissions will appear here.</p></div>';
-    container.querySelectorAll('[data-status-id]').forEach(select => select.addEventListener('change', async () => {
-      const reportCard = select.closest('.admin-report-card');
-      const message = reportCard.querySelector('.save-status');
-      select.disabled = true;
-      message.textContent = 'Saving…';
-      try {
-        const update = await fetch(`/api/admin/reports/${encodeURIComponent(select.dataset.statusId)}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: select.value }),
-        });
-        const saved = await update.json();
-        if (!update.ok) throw new Error(saved.error || 'Could not update status.');
-        message.textContent = 'Saved';
-        const report = allReports.find(item => item.id === select.dataset.statusId);
-        if (report) report.status = select.value;
-        refreshAdminSummary();
-      } catch (error) {
-        message.textContent = error.message;
-      } finally {
-        select.disabled = false;
-      }
-    }));
+    container.querySelectorAll('[data-status-id]').forEach(select => select.addEventListener('change', () => saveReportUpdate(select.closest('.admin-report-card'), select.dataset.statusId)));
+    container.querySelectorAll('[data-save-report-id]').forEach(button => button.addEventListener('click', () => saveReportUpdate(button.closest('.admin-report-card'), button.dataset.saveReportId)));
   } catch (error) {
     container.innerHTML = `<div class="auth-message">${esc(error.message)}</div>`;
   }

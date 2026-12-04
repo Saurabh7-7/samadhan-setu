@@ -93,6 +93,14 @@ def initialize_database():
             photo_mime TEXT,
             user_id INTEGER REFERENCES users(id) ON DELETE SET NULL
         )""")
+        db.execute("""CREATE TABLE IF NOT EXISTS report_status_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            report_id TEXT NOT NULL REFERENCES reports(id) ON DELETE CASCADE,
+            status TEXT NOT NULL,
+            note TEXT NOT NULL,
+            changed_by TEXT NOT NULL,
+            changed_at TEXT NOT NULL
+        )""")
         db.execute("""CREATE TABLE IF NOT EXISTS contributions (
             id TEXT PRIMARY KEY,
             user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -123,6 +131,10 @@ def initialize_database():
             if name not in columns:
                 db.execute(f"ALTER TABLE reports ADD COLUMN {name} {sql_type}")
         db.execute("CREATE INDEX IF NOT EXISTS reports_user_created ON reports(user_id, created_at DESC)")
+        db.execute("CREATE INDEX IF NOT EXISTS report_history_created ON report_status_history(report_id, changed_at ASC)")
+        db.execute("""INSERT INTO report_status_history (report_id, status, note, changed_by, changed_at)
+            SELECT r.id, r.status, 'Current status', 'system', r.created_at FROM reports r
+            WHERE NOT EXISTS (SELECT 1 FROM report_status_history h WHERE h.report_id=r.id)""")
         db.execute("CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at)")
         db.execute("CREATE INDEX IF NOT EXISTS contributions_user_created ON contributions(user_id, created_at DESC)")
         db.execute("CREATE INDEX IF NOT EXISTS contributions_status ON contributions(status, created_at DESC)")
@@ -302,7 +314,14 @@ class SamadhanHandler(SimpleHTTPRequestHandler):
                 rows = db.execute("""SELECT id, location, category, description, status, created_at,
                     latitude, longitude, photo_mime FROM reports WHERE user_id=? ORDER BY created_at DESC""",
                     (session["userId"],)).fetchall()
-            self.send_json(200, {"reports": [dict(row) | {"hasPhoto": bool(row["photo_mime"])} for row in rows]})
+                reports = []
+                for row in rows:
+                    report = dict(row) | {"hasPhoto": bool(row["photo_mime"])}
+                    report["history"] = [dict(event) for event in db.execute(
+                        "SELECT status, note, changed_by, changed_at FROM report_status_history WHERE report_id=? ORDER BY id ASC",
+                        (row["id"],)).fetchall()]
+                    reports.append(report)
+            self.send_json(200, {"reports": reports})
             return
         if path == "/api/admin/reports":
             session = self.current_session()
@@ -443,8 +462,22 @@ class SamadhanHandler(SimpleHTTPRequestHandler):
                 status = clean_text(data.get("status"), "Status", 30)
                 if status not in STATUSES:
                     raise ValueError("Choose a valid report status.")
+                note = data.get("note", "")
+                if not isinstance(note, str) or len(note.strip()) > 500:
+                    raise ValueError("Update note must be 500 characters or fewer.")
+                note = note.strip()
+                now = utc_now()
                 with connect_db() as db:
+                    previous = db.execute("SELECT status FROM reports WHERE id=?", (record_id,)).fetchone()
+                    if not previous:
+                        self.send_json(404, {"error": "Report not found."})
+                        return
                     cursor = db.execute("UPDATE reports SET status=? WHERE id=?", (status, record_id))
+                    if status != previous["status"] or note:
+                        event_note = note or STATUS_LABELS[status]
+                        db.execute("""INSERT INTO report_status_history
+                            (report_id, status, note, changed_by, changed_at) VALUES (?, ?, ?, ?, ?)""",
+                            (record_id, status, event_note, session["adminId"], now))
                 entity = "Report"
             elif path.startswith(contribution_prefix):
                 record_id = path[len(contribution_prefix):]
@@ -556,6 +589,8 @@ class SamadhanHandler(SimpleHTTPRequestHandler):
                 created_at, latitude, longitude, photo, photo_mime) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (report_id, session["userId"], name, location, category, description, created_at,
                  latitude, longitude, photo, photo_mime))
+            db.execute("""INSERT INTO report_status_history (report_id, status, note, changed_by, changed_at)
+                VALUES (?, 'submitted', 'Report submitted', 'system', ?)""", (report_id, created_at))
         self.send_json(201, {"id": report_id, "createdAt": created_at, "status": "submitted"})
 
     def create_contribution(self):
