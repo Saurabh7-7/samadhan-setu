@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#123b2a" />
+  <title>University verification · Samadhan Setu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261204-3" />
+</head>
+<body class="portal-page university-page">
+  <header class="site-header portal-header"><a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 4 37 13v16L21 38 5 29V13L21 4Z"/><path d="m13 21 5 5 11-12"/></svg></span><span class="brand-name">SAMADHAN <b>SETU</b><small>COMMUNITY INNOVATION PLATFORM</small></span></a><a class="portal-back" href="/">← Back to overview</a></header>
+  <main class="university-main">
+    <section class="university-intro"><div class="section-kicker"><span class="kicker-icon">✳</span> UNIVERSITY PARTNER NETWORK</div><h1>Bring research<br/><em>to the ground.</em></h1><p>Tell us about your university affiliation. Our team will review your details before enabling a university partner profile.</p><div class="university-steps"><span><b>01</b> Share affiliation</span><span><b>02</b> Team review</span><span><b>03</b> Partner access</span></div></section>
+    <section class="university-form-card"><div id="university-message" class="auth-message" role="status" hidden></div><div id="university-form-wrap"><div class="section-kicker"><span class="kicker-icon">✳</span> AFFILIATION DETAILS</div><h2>Verify your<br/><em>university connection.</em></h2><p class="university-note">Use an official institution email where possible. Verification is reviewed by our team; submitting this form does not instantly verify an account.</p>
+      <form id="university-form" class="auth-form">
+        <label>Your name<input name="representativeName" required maxlength="100" autocomplete="name" /></label>
+        <label>University or institution<input name="institutionName" required maxlength="180" placeholder="Full official name" /></label>
+        <label>Official university email<input name="institutionEmail" type="email" required maxlength="254" placeholder="name@university.edu" autocomplete="email" /></label>
+        <div class="university-form-row"><label>Your role<select name="role" required><option value="">Choose a role</option><option>Student</option><option>Faculty</option><option>Researcher</option><option>University administrator</option><option>Other</option></select></label><label>Department or faculty<input name="department" required maxlength="140" placeholder="e.g. Civil Engineering" /></label></div>
+        <label>Institution website<input name="website" type="url" required maxlength="300" placeholder="https://www.university.edu" /></label>
+        <label>How would you like to collaborate?<textarea name="collaboration" required minlength="20" maxlength="1500" rows="4" placeholder="Share your department's areas of work and how you could support community challenges."></textarea></label>
+        <button class="button button-dark auth-submit" type="submit">Submit for review <span>↗</span></button>
+        <small class="form-note">We only ask for affiliation details here. Do not include student ID numbers or other sensitive identity documents.</small>
+      </form>
+    </div><div id="university-status" hidden></div></section>
+  </main>
+  <script src="university.js?v=20261204-3"></script>
+</body>
+</html>

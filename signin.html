@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#123b2a" />
+  <title>Sign in or register · Samadhan Setu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261204-3" />
+</head>
+<body class="portal-page">
+  <header class="site-header portal-header"><a class="brand" href="/" aria-label="Samadhan Setu home"><span class="brand-mark"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 4 37 13v16L21 38 5 29V13L21 4Z"/><path d="m13 21 5 5 11-12"/></svg></span><span class="brand-name">SAMADHAN <b>SETU</b><small>COMMUNITY INNOVATION PLATFORM</small></span></a><a class="portal-back" href="/">← Back to overview</a></header>
+  <main class="portal-main"><div class="portal-art"><span class="section-kicker light">YOUR COMMUNITY, YOUR VOICE</span><h1>Good ideas grow<br/>when <em>we connect.</em></h1><p>Sign in to follow your reports, share new challenges, and see the progress happening in your community.</p><div class="portal-art-mark">✳</div><div class="portal-art-foot">A clearer path from local needs to lasting impact.</div></div><section class="auth-card"><div class="auth-tabs" role="tablist"><button class="auth-tab active" type="button" data-auth-tab="login">Sign in</button><button class="auth-tab" type="button" data-auth-tab="register">Create account</button></div><div id="auth-error" class="auth-message" role="alert" hidden></div><form id="login-form" class="auth-form"><div class="section-kicker"><span class="kicker-icon">✳</span> WELCOME BACK</div><h2>Sign in to your<br/><em>community account.</em></h2><label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com" /></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password" /></label><button class="button button-dark auth-submit" type="submit">Sign in <span>↗</span></button><p class="auth-switch">New to Samadhan Setu? <button type="button" data-auth-tab="register">Create an account</button></p></form><form id="register-form" class="auth-form" hidden><div class="section-kicker"><span class="kicker-icon">✳</span> GET STARTED</div><h2>Create your<br/><em>community account.</em></h2><label>Your name<input name="name" autocomplete="name" required maxlength="100" placeholder="How should we address you?" /></label><label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com" /></label><label>Create password<input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters" /></label><button class="button button-dark auth-submit" type="submit">Create account <span>↗</span></button><p class="auth-switch">Already registered? <button type="button" data-auth-tab="login">Sign in</button></p></form><a class="admin-entry" href="/admin.html">Administrator sign in <span>↗</span></a></section></main>
+  <script src="account.js?v=20261204-4"></script>
+</body>
+</html>
